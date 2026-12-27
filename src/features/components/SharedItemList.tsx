@@ -70,7 +70,6 @@ export interface SharedListItemType {
 interface SharedItemListProps {
   uncheckedItems: SharedListItemType[];
   checkedItems?: SharedListItemType[];
-  recommendedItems?: SharedListItemType[];
   showCheckedItems?: boolean;
   loading?: boolean;
   error?: Error | null;
@@ -86,13 +85,11 @@ interface SharedItemListProps {
   allowDeleteItems?: boolean;
   autocompleteItems?: { id: string; label: string; value: string }[];
   onDeleteCheckedItems?: () => void;
-  onAddFromRecommendations?: (itemName: string, quantity: number) => void;
 }
 
 const SharedItemList: React.FC<SharedItemListProps> = ({
   uncheckedItems,
   checkedItems,
-  recommendedItems,
   loading,
   error,
   onUpdateQuantity,
@@ -108,7 +105,6 @@ const SharedItemList: React.FC<SharedItemListProps> = ({
   allowDeleteItems,
   autocompleteItems,
   onDeleteCheckedItems,
-  onAddFromRecommendations,
 }) => {
   const sensors = useSensors(
     useSensor(TouchSensor, {
@@ -211,27 +207,6 @@ const SharedItemList: React.FC<SharedItemListProps> = ({
         buttonAriaLabel="Add list item"
         autocompleteItems={autocompleteItems}
       />
-      <Show when={recommendedItems && recommendedItems.length > 0}>
-        <Accordion.Root collapsible mt={4}>
-          <Accordion.Item key="recommended-items" value="recommended-items">
-            <Accordion.ItemTrigger display="flex">
-              <Accordion.ItemIndicator />
-              <Text fontSize="md" fontWeight="bold" color="text.secondary">
-                Recommended Items ({recommendedItems?.length})
-              </Text>
-            </Accordion.ItemTrigger>
-            <Accordion.ItemContent overflow="unset">
-              {recommendedItems?.map((item) => (
-                <SharedListItem
-                  key={item.id}
-                  item={item}
-                  onPlusButtonClick={onAddFromRecommendations}
-                />
-              ))}
-            </Accordion.ItemContent>
-          </Accordion.Item>
-        </Accordion.Root>
-      </Show>
       <Show when={shouldShowCheckedItems}>
         <Accordion.Root collapsible mt={4}>
           <Accordion.Item key="checked-items" value="checked-items">
