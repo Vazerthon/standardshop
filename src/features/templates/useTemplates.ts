@@ -1,11 +1,12 @@
 import { AppSchema, db, id, lookup, UpdateParams } from "@/lib/db";
 import { itemKey, normaliseItemName } from "@/lib/itemName";
+import { rememberPendingNames, usePendingNames } from "@/lib/usePendingNames";
 
 interface TemplateItem {
   id: string;
   name: string;
   quantity: number;
-  itemId: string;
+  itemId?: string;
   sortOrder?: number;
 }
 
@@ -16,7 +17,10 @@ export interface Template {
   items: TemplateItem[];
 }
 
-const mapTemplates = (data: any): Template[] => {
+const mapTemplates = (
+  data: any,
+  pendingNames: Record<string, string>,
+): Template[] => {
   return (
     data?.templates.map((item: any) => ({
       id: item.id,
@@ -26,7 +30,7 @@ const mapTemplates = (data: any): Template[] => {
         id: templateItem.id,
         itemId: templateItem?.item?.id,
         sortOrder: templateItem.sortOrder,
-        name: templateItem.item?.name,
+        name: templateItem.item?.name ?? pendingNames[templateItem.id],
         quantity: templateItem.quantity,
       })),
     })) || []
@@ -34,6 +38,7 @@ const mapTemplates = (data: any): Template[] => {
 };
 
 export const useTemplates = () => {
+  const pendingNames = usePendingNames();
   const { isLoading, error, data } = db.useQuery({
     templates: {
       $: {
@@ -54,13 +59,14 @@ export const useTemplates = () => {
   });
 
   return {
-    templates: mapTemplates(data),
+    templates: mapTemplates(data, pendingNames),
     loading: isLoading,
     error: error as Error | null,
   };
 };
 
 export const useTemplate = (templateId: string) => {
+  const pendingNames = usePendingNames();
   const { isLoading, error, data } = db.useQuery({
     templates: {
       $: {
@@ -83,7 +89,7 @@ export const useTemplate = (templateId: string) => {
   });
 
   return {
-    template: mapTemplates(data)[0] || null,
+    template: mapTemplates(data, pendingNames)[0] || null,
     loading: isLoading,
     error: error as Error | null,
   };
@@ -118,6 +124,7 @@ export const useCreateTemplateItem = (templateId: string) => {
     const name = normaliseItemName(enteredName);
     const templateItemId = id();
 
+    rememberPendingNames({ [templateItemId]: name });
     db.transact([
       db.tx.templateItems[templateItemId]
         .update({

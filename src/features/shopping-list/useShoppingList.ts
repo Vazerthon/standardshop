@@ -1,5 +1,6 @@
 import { db, id, lookup, UpdateParams, AppSchema } from "@/lib/db";
 import { itemKey, normaliseItemName } from "@/lib/itemName";
+import { rememberPendingNames, usePendingNames } from "@/lib/usePendingNames";
 
 export interface ShoppingListItem {
   id: string;
@@ -15,12 +16,15 @@ interface MappedShoppingList {
   checkedItems: ShoppingListItem[];
 }
 
-const mapShoppingList = (data: any): MappedShoppingList => {
+const mapShoppingList = (
+  data: any,
+  pendingNames: Record<string, string>,
+): MappedShoppingList => {
   const allItems =
     data?.shopListItems.map((item: any) => ({
       id: item.id,
       itemId: item?.item?.id,
-      name: item?.item?.name,
+      name: item?.item?.name ?? pendingNames[item.id],
       quantity: item?.quantity,
       sortOrder: item?.sortOrder,
       checkedAt: item?.checkedAt ? new Date(item.checkedAt) : null,
@@ -40,6 +44,7 @@ const mapShoppingList = (data: any): MappedShoppingList => {
 };
 
 export const useShoppingList = () => {
+  const pendingNames = usePendingNames();
   const { isLoading, error, data } = db.useQuery({
     shopListItems: {
       $: {
@@ -53,7 +58,7 @@ export const useShoppingList = () => {
   });
 
   return {
-    shoppingList: mapShoppingList(data),
+    shoppingList: mapShoppingList(data, pendingNames),
     loading: isLoading,
     error: error as Error | null,
   };
@@ -72,6 +77,7 @@ export const useCreateShoppingListItem = () => {
 
     const shopListItemId = id();
 
+    rememberPendingNames({ [shopListItemId]: name });
     db.transact([
       db.tx.items[lookup("nameAndUserId", itemKey(name, owner))]
         .update({ name, createdAt: new Date() })
@@ -122,22 +128,30 @@ export const useInsertAllItemsFromTemplate =
   () =>
   (
     owner: string,
-    items: { itemId: string; quantity: number }[],
+    items: { itemId?: string; name: string; quantity: number }[],
     startingSortOrder: number,
-  ) =>
-    db.transact([
-      ...items.map(({ itemId, quantity }, i) => {
-        const shopListItemId = id();
-        return db.tx.shopListItems[shopListItemId]
+  ) => {
+    const entries = items.map((item) => ({ ...item, shopListItemId: id() }));
+
+    rememberPendingNames(
+      Object.fromEntries(
+        entries.map(({ shopListItemId, name }) => [shopListItemId, name]),
+      ),
+    );
+    db.transact(
+      entries.map(({ shopListItemId, itemId, name, quantity }, i) =>
+        db.tx.shopListItems[shopListItemId]
           .update({
             sortOrder: startingSortOrder + i,
             quantity,
             createdAt: new Date(),
           })
-          .link({ item: itemId })
-          .link({ owner });
-      }),
-    ]);
+          // An item that hasn't synced yet has no id, so find it by name
+          .link({ item: itemId ?? lookup("nameAndUserId", itemKey(name, owner)) })
+          .link({ owner }),
+      ),
+    );
+  };
 
 export const useDeleteShoppingListItems = () => (itemIds: string[]) => {
   db.transact([

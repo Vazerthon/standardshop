@@ -53,6 +53,7 @@ src/
 ├── instant.perms.ts      Database access rules
 ├── lib/db.ts             InstantDB client, the only place it is initialised
 ├── lib/itemName.ts       The rules for how item names are saved and matched
+├── lib/usePendingNames.ts  Names of new items the server has not confirmed yet
 ├── theme/                Colour and shadow tokens, shared transitions
 └── features/
     ├── app/              App shell, router, menu bar, connection indicator
@@ -103,6 +104,8 @@ Points to know:
 | Offline support | Data is cached on the device, and changes made offline are sent on reconnection |
 | Auth | Emailed magic codes, with a persistent login |
 | Access control | Rules in `src/instant.perms.ts` |
+
+When a brand-new item is added offline, InstantDB does not link the entry to its item until the server replies. `usePendingNames` remembers the name on the device so that it still shows.
 
 The service worker separately caches the app itself, so it opens without a connection.
 

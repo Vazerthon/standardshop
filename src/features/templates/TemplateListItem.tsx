@@ -20,6 +20,7 @@ const TemplateListItem: React.FC<TemplateListItemProps> = ({ template }) => {
 
   const items = template.items.flatMap((item) => ({
     itemId: item.itemId,
+    name: item.name,
     quantity: item.quantity,
   }));
 

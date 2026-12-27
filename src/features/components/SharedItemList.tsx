@@ -60,7 +60,7 @@ const SortableSharedListItem: React.FC<SharedListItemProps> = ({
 
 export interface SharedListItemType {
   id: string;
-  itemId: string;
+  itemId?: string;
   name: string;
   quantity: number;
   sortOrder?: number;
