@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
+import { itemKey, normaliseItemName } from "@/lib/itemName";
 import { formatDistanceToNow, max } from "date-fns";
+import { useCurrentUser } from "../auth/useAuthStore";
 import { ShoppingListItem } from "../shopping-list/useShoppingList";
 
 interface HistoryRecord {
@@ -93,31 +95,82 @@ export const useItemHistory = () => {
   };
 };
 
-export const useRenameItem = () => {
-  return (itemId: string, name: string) => {
-    db.transact(
-      db.tx.items[itemId].update({ name }),
-    );
-  }
-};
+interface ItemLinks {
+  id: string;
+  name: string;
+  nameAndUserId: string;
+  shopListItems: { id: string }[];
+  templateItems: { id: string }[];
+}
 
-export const useItemNames = () => {
+const useItemLinks = () => {
   const { isLoading, data, error } = db.useQuery({
     items: {
       $: {
         order: { name: "asc" },
       },
+      shopListItems: { $: { fields: ["id"] } },
+      templateItems: { $: { fields: ["id"] } },
     },
   });
 
   return {
-    items:
-      data?.items.map((item: any) => ({
-        id: item.id,
-        label: item.name,
-        value: item.name,
-      })) || [],
+    items: (data?.items ?? []) as ItemLinks[],
     loading: isLoading,
     error: error as Error | null,
+  };
+};
+
+/**
+ * Renames an item. If another item already has the new name the two are merged,
+ * so that their history and template entries end up together.
+ */
+export const useRenameItem = () => {
+  const { items } = useItemLinks();
+  const { id: owner } = useCurrentUser();
+
+  return (itemId: string, newName: string) => {
+    const name = normaliseItemName(newName);
+    const nameAndUserId = itemKey(name, owner);
+    const item = items.find(({ id }) => id === itemId);
+    if (!item || !name) return;
+
+    const sameName = items.filter(
+      (other) => other.id !== itemId && normaliseItemName(other.name) === name,
+    );
+    const existing =
+      sameName.find((other) => other.nameAndUserId === nameAndUserId) ??
+      sameName[0];
+
+    if (!existing) {
+      db.transact(db.tx.items[itemId].update({ name, nameAndUserId }));
+      return;
+    }
+
+    const entries = {
+      shopListItems: item.shopListItems.map(({ id }) => id),
+      templateItems: item.templateItems.map(({ id }) => id),
+    };
+
+    db.transact([
+      db.tx.items[itemId].unlink(entries),
+      db.tx.items[existing.id].update({ name, nameAndUserId }).link(entries),
+    ]);
+  };
+};
+
+export const useItemNames = () => {
+  const { items, loading, error } = useItemLinks();
+
+  return {
+    items: items
+      // Merging leaves the old item behind with no entries, as items can't be deleted
+      .filter(
+        ({ shopListItems, templateItems }) =>
+          shopListItems.length > 0 || templateItems.length > 0,
+      )
+      .map(({ id, name }) => ({ id, label: name, value: name })),
+    loading,
+    error,
   };
 };

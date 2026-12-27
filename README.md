@@ -15,7 +15,7 @@ The app is called **Loop**. The repository, the URL path and the router base are
 - **Shopping list** (`/`): add items with quantities, reorder them by dragging, tick them off or delete them. Ticked items move to a collapsible "Checked Items" panel, where they can be unticked or cleared together.
 - **Lock switch**: hides the quantity, reorder and delete controls, leaving a simple list to tick off in the shop.
 - **Suggestions**: typing in the add box suggests previously used items. Adding a known name links to the existing item; a new name creates one.
-- **Shopping history** (`/history`): every item that has been ticked off, with purchase count, last purchase, average interval and average quantity. Items can be renamed here to correct typos.
+- **Shopping history** (`/history`): every item that has been ticked off, with purchase count, last purchase, average interval and average quantity. Items can be renamed here to correct typos, and renaming one to an existing name merges the two.
 - **Templates** (`/templates`, `/template/:templateId`): reusable lists of common items with quantities. The menu drawer lists every template with a button that adds all its items to the shopping list, which is how the weekly shop gets started.
 
 Purchase dates are kept so that a recommendation feature can be built in future. An earlier version did not work well and was removed in commit `1ea6a0c`.
@@ -52,7 +52,7 @@ src/
 ├── instant.schema.ts     Database entities and links
 ├── instant.perms.ts      Database access rules
 ├── lib/db.ts             InstantDB client, the only place it is initialised
-├── lib/itemName.ts       The rule for how item names are saved
+├── lib/itemName.ts       The rules for how item names are saved and matched
 ├── theme/                Colour and shadow tokens, shared transitions
 └── features/
     ├── app/              App shell, router, menu bar, connection indicator
@@ -90,7 +90,8 @@ Points to know:
 
 - **Deletes are soft.** Deleting sets `deletedAt`, and the access rules block real deletes. `items` have no `deletedAt` and are never deleted.
 - **There is no separate history table.** History is every `shopListItems` record with a `checkedAt` date, including those since cleared from the list. Removing those records would erase the history.
-- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Names are trimmed and lowercased by `normaliseItemName` before saving, so "Milk" and "milk" are the same item. Items saved before this rule was added may still have capitals. Renaming an item changes its `name` but not this key.
+- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Names are trimmed and lowercased by `normaliseItemName` before saving, so "Milk" and "milk" are the same item. Items saved before this rule was added may still have capitals. Renaming updates both `name` and this key.
+- **Renaming to an existing name merges the two items.** All list, history and template entries move to the existing item. The old item stays in the database with no entries, because items cannot be deleted, and is left out of suggestions.
 - **Access is per owner.** Users can only view, create and update their own records.
 
 ## What InstantDB provides

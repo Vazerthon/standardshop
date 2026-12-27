@@ -1,5 +1,5 @@
 import { AppSchema, db, id, lookup, UpdateParams } from "@/lib/db";
-import { normaliseItemName } from "@/lib/itemName";
+import { itemKey, normaliseItemName } from "@/lib/itemName";
 
 interface TemplateItem {
   id: string;
@@ -127,7 +127,7 @@ export const useCreateTemplateItem = (templateId: string) => {
         })
         .link({ owner })
         .link({ template: templateId }),
-      db.tx.items[lookup("nameAndUserId", `${name}:${owner}`)]
+      db.tx.items[lookup("nameAndUserId", itemKey(name, owner))]
         .update({ name, createdAt: new Date() })
         .link({ templateItems: [templateItemId] })
         .link({ owner }),

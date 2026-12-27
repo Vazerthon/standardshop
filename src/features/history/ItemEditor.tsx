@@ -4,20 +4,19 @@ import NeuomorphicInput from "../components/NeuomorphicInput";
 import { useEffect, useState } from "react";
 import NeuomorphicButton from "../components/NeuomorphicButton";
 import Icons from "../components/Icons";
-import { useRenameItem } from "./useItems";
 
 interface ItemEditorProps {
   item: Item;
+  onRename: (itemId: string, name: string) => void;
 }
 
-const ItemEditor: React.FC<ItemEditorProps> = ({ item }) => {
-  const renameItem = useRenameItem();
+const ItemEditor: React.FC<ItemEditorProps> = ({ item, onRename }) => {
   const [name, setName] = useState(item.name);
   const canSave = name.trim() !== "" && name.trim() !== item.name;
 
   const handleSave = () => {
     if (!canSave) return;
-    renameItem(item.id, name.trim());
+    onRename(item.id, name.trim());
   }
   
   useEffect(() => {

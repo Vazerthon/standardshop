@@ -1,5 +1,5 @@
 import { db, id, lookup, UpdateParams, AppSchema } from "@/lib/db";
-import { normaliseItemName } from "@/lib/itemName";
+import { itemKey, normaliseItemName } from "@/lib/itemName";
 
 export interface ShoppingListItem {
   id: string;
@@ -73,7 +73,7 @@ export const useCreateShoppingListItem = () => {
     const shopListItemId = id();
 
     db.transact([
-      db.tx.items[lookup("nameAndUserId", `${name}:${owner}`)]
+      db.tx.items[lookup("nameAndUserId", itemKey(name, owner))]
         .update({ name, createdAt: new Date() })
         .link({ shopListItems: [shopListItemId] })
         .link({ owner }),

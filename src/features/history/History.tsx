@@ -1,5 +1,5 @@
 import { Accordion, Container, Text, Flex, Show, For } from "@chakra-ui/react";
-import { useItemHistory } from "./useItems";
+import { useItemHistory, useRenameItem } from "./useItems";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorBox from "../components/ErrorBox";
 import { useEffect } from "react";
@@ -8,6 +8,7 @@ import ItemEditor from "./ItemEditor";
 
 const History: React.FC = () => {
   const { items, loading, error } = useItemHistory();
+  const renameItem = useRenameItem();
   const setExtraContentRenderFunction = useSetExtraContentRenderFunction();
 
   useEffect(() => {
@@ -67,7 +68,7 @@ const History: React.FC = () => {
                       <Text mb={2} color="text.primary">
                         Typical quantity: {item.typicalQuantity || "N/A"}
                       </Text>
-                      <ItemEditor item={item} />
+                      <ItemEditor item={item} onRename={renameItem} />
                     </Accordion.ItemBody>
                   </Accordion.ItemContent>
                 </Accordion.Item>
