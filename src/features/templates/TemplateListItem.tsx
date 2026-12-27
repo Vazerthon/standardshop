@@ -9,7 +9,7 @@ import {
 } from "../shopping-list/useShoppingList";
 import { useCurrentUser } from "../auth/useAuthStore";
 import { Link } from "react-router-dom";
-import { routes } from "../app/Router";
+import { routes } from "../app/routes";
 
 interface TemplateListItemProps {
   template: Template;

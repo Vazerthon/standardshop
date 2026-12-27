@@ -1,10 +1,15 @@
 import React from 'react';
 import { Select, createListCollection, Portal, SelectValueChangeDetails, SelectRootProps } from '@chakra-ui/react';
 
-interface SelectProps extends Omit<SelectRootProps<any>, 'onChange' | 'onValueChange' | 'value' | 'collection'> {
-  values: { label: string; value: string }[];
+interface SelectOption {
+  label: string;
+  value: string;
+}
+
+interface SelectProps extends Omit<SelectRootProps<SelectOption>, 'onChange' | 'onValueChange' | 'value' | 'collection'> {
+  values: SelectOption[];
   selectedValue: string[];
-  onValueChange: (details: SelectValueChangeDetails<any>) => void;
+  onValueChange: (details: SelectValueChangeDetails<SelectOption>) => void;
   label: string;
 }
 

@@ -31,7 +31,7 @@ const LoginForm: React.FC = () => {
         await signIn();
       }
     },
-    [email, signIn, waitingForCode, magicCode, verifyMagicCode]
+    [signIn, waitingForCode, magicCode, verifyMagicCode]
   );
 
   return (

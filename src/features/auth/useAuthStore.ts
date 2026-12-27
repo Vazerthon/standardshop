@@ -36,7 +36,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
       await db.auth.sendMagicCode({ email });
       set({ waitingForCode: true });
       set({ message: "Check your email for the magic code!" });
-    } catch (error) {
+    } catch {
       set({ waitingForCode: false });
       set({ message: "Error signing in. Please try again." });
     } finally {
@@ -58,7 +58,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
     try {
       await db.auth.signInWithMagicCode({ code, email });
       set({ message: "Magic code verified successfully!" });
-    } catch (error) {
+    } catch {
       set({ message: "Error verifying magic code. Please try again." });
     } finally {
       set({ loading: false });

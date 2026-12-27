@@ -70,7 +70,11 @@ const History: React.FC = () => {
                       <Text mb={2} color="text.primary">
                         Typical quantity: {item.typicalQuantity || "N/A"}
                       </Text>
-                      <ItemEditor item={item} onRename={renameItem} />
+                      <ItemEditor
+                        key={item.name}
+                        item={item}
+                        onRename={renameItem}
+                      />
                     </Accordion.ItemBody>
                   </Accordion.ItemContent>
                 </Accordion.Item>

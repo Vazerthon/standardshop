@@ -1,8 +1,7 @@
-import { db } from "@/lib/db";
+import { db, type AppSchema, type InstaQLEntity } from "@/lib/db";
 import { itemKey, normaliseItemName } from "@/lib/itemName";
 import { formatDistanceToNow, max } from "date-fns";
 import { useCurrentUser } from "../auth/useAuthStore";
-import { ShoppingListItem } from "../shopping-list/useShoppingList";
 
 interface HistoryRecord {
   id: string;
@@ -20,12 +19,11 @@ export interface Item {
   typicalQuantity: number;
 }
 
-const distanceSinceLastPurchase = (items: ShoppingListItem[]) => {
-  if (!items || items.length === 0) return undefined;
-  const mostRecentPurchaseDate = max(
-    items.map((item) => item.checkedAt).filter(Boolean) as Date[],
-  );
-  return formatDistanceToNow(mostRecentPurchaseDate, { addSuffix: true });
+const distanceSinceLastPurchase = (history: HistoryRecord[]) => {
+  if (history.length === 0) return undefined;
+  return formatDistanceToNow(max(history.map((record) => record.purchaseDate)), {
+    addSuffix: true,
+  });
 };
 
 const getTypicalQuantity = (history: HistoryRecord[]) => {
@@ -36,7 +34,7 @@ const getTypicalQuantity = (history: HistoryRecord[]) => {
 
 const calculateTypicalPurchaseInterval = (history: HistoryRecord[]) => {
   if (history.length < 2) return undefined;
-  const sortedHistory = history.sort((a, b) => a.purchaseDate.getTime() - b.purchaseDate.getTime());
+  const sortedHistory = [...history].sort((a, b) => a.purchaseDate.getTime() - b.purchaseDate.getTime());
   const intervals = sortedHistory.slice(1).map((record, index) => {
     const previousRecord = sortedHistory[index];
     return record.purchaseDate.getTime() - previousRecord.purchaseDate.getTime();
@@ -46,25 +44,24 @@ const calculateTypicalPurchaseInterval = (history: HistoryRecord[]) => {
   return averageIntervalInDays;
 };
 
-const mapItemsWithHistory = (data: any): Item[] =>
-  data?.items.map((item: any) => {
-    const history = item?.shopListItems?.map((shopListItem: any) => ({
-      id: shopListItem.id,
-      purchaseDate: new Date(shopListItem.checkedAt),
-      quantity: shopListItem.quantity,
-    })) || [];
+const mapItemsWithHistory = (
+  items: InstaQLEntity<AppSchema, "items", { shopListItems: object }>[],
+): Item[] =>
+  items.map(({ id, name, shopListItems }) => {
+    const history = shopListItems.flatMap(({ id, checkedAt, quantity }) =>
+      checkedAt ? { id, purchaseDate: new Date(checkedAt), quantity } : [],
+    );
 
-    return ({
-      id: item.id,
-      name: item?.name,
-      distanceSinceLastPurchase: distanceSinceLastPurchase(item?.shopListItems),
-      purchaseCount: item?.shopListItems?.length || 0,
+    return {
+      id,
+      name,
+      distanceSinceLastPurchase: distanceSinceLastPurchase(history),
+      purchaseCount: history.length,
       typicalPurchaseInterval: calculateTypicalPurchaseInterval(history),
       typicalQuantity: getTypicalQuantity(history),
       history,
-    })
-  }
-  ) || [];
+    };
+  });
 
 export const useItemHistory = () => {
   const { isLoading, error, data } = db.useQuery({
@@ -77,14 +74,12 @@ export const useItemHistory = () => {
           where: {
             checkedAt: { $isNull: false },
           },
-          /* @ts-ignore */
-          order: { checkedAt: "desc" },
         },
       },
     },
   });
 
-  const items = mapItemsWithHistory(data).filter(
+  const items = mapItemsWithHistory(data?.items ?? []).filter(
     (item) => item.history.length > 0,
   );
 

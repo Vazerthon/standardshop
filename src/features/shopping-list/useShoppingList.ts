@@ -1,10 +1,17 @@
-import { db, id, lookup, UpdateParams, AppSchema } from "@/lib/db";
+import {
+  db,
+  id,
+  lookup,
+  type AppSchema,
+  type InstaQLEntity,
+  type UpdateParams,
+} from "@/lib/db";
 import { itemKey, normaliseItemName } from "@/lib/itemName";
 import { rememberPendingNames, usePendingNames } from "@/lib/usePendingNames";
 
 export interface ShoppingListItem {
   id: string;
-  itemId: string;
+  itemId?: string;
   name: string;
   quantity: number;
   sortOrder: number;
@@ -17,29 +24,23 @@ interface MappedShoppingList {
 }
 
 const mapShoppingList = (
-  data: any,
+  entries: InstaQLEntity<AppSchema, "shopListItems", { item: object }>[],
   pendingNames: Record<string, string>,
 ): MappedShoppingList => {
-  const allItems =
-    data?.shopListItems.map((item: any) => ({
-      id: item.id,
-      itemId: item?.item?.id,
-      name: item?.item?.name ?? pendingNames[item.id],
-      quantity: item?.quantity,
-      sortOrder: item?.sortOrder,
-      checkedAt: item?.checkedAt ? new Date(item.checkedAt) : null,
-    })) || [];
-
-  const uncheckedItems = allItems.filter(
-    (item: ShoppingListItem) => !item.checkedAt,
-  );
-  const checkedItems = allItems.filter(
-    (item: ShoppingListItem) => item.checkedAt,
+  const allItems = entries.map(
+    ({ id, item, quantity, sortOrder, checkedAt }): ShoppingListItem => ({
+      id,
+      itemId: item?.id,
+      name: item?.name ?? pendingNames[id],
+      quantity,
+      sortOrder,
+      checkedAt: checkedAt ? new Date(checkedAt) : null,
+    }),
   );
 
   return {
-    uncheckedItems,
-    checkedItems,
+    uncheckedItems: allItems.filter((item) => !item.checkedAt),
+    checkedItems: allItems.filter((item) => item.checkedAt),
   };
 };
 
@@ -58,7 +59,7 @@ export const useShoppingList = () => {
   });
 
   return {
-    shoppingList: mapShoppingList(data, pendingNames),
+    shoppingList: mapShoppingList(data?.shopListItems ?? [], pendingNames),
     loading: isLoading,
     error: error as Error | null,
   };

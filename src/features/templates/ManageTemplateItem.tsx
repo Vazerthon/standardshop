@@ -5,11 +5,12 @@ import {
   Heading,
   Text,
 } from '@chakra-ui/react';
+import { Link } from 'react-router-dom';
 import { transitions } from '@/theme';
 import { Template, useDeleteTemplate } from './useTemplates';
 import NeuomorphicButton from '@/features/components/NeuomorphicButton';
 import Icons from '@/features/components/Icons';
-import { routes } from '../app/Router';
+import { routes } from '../app/routes';
 
 interface ManageTemplateItemProps {
   template: Template
@@ -39,14 +40,14 @@ const ManageTemplateItem: React.FC<ManageTemplateItemProps> = ({ template }) => 
             Items ({template.items.length})
           </Text>
           <NeuomorphicButton
-            as="a"
-            // @ts-expect-error
-            href={routes.makeTemplateRoute(template.id)}
+            asChild
             aria-label="Edit template"
             variant="circular-raised"
             mr={2}
           >
-            <Icons.Edit />
+            <Link to={routes.makeTemplateRoute(template.id)}>
+              <Icons.Edit />
+            </Link>
           </NeuomorphicButton>
           <NeuomorphicButton
             onClick={() => deleteTemplate(template.id)}

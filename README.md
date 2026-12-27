@@ -136,7 +136,7 @@ The app is then at `http://localhost:5173/standardshop/`.
 | `npm run dev` | Start the dev server, also reachable from other devices on the network |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm run lint` | Lint with ESLint. Currently fails on existing problems in the code |
+| `npm run lint` | Lint with ESLint |
 | `npm run instant:login` | Log in to the InstantDB CLI |
 | `npm run instant:push:schema` | Push `src/instant.schema.ts` to the live database |
 | `npm run instant:push:perms` | Push `src/instant.perms.ts` to the live database |
@@ -151,4 +151,4 @@ TypeScript is held at 6.0 because `typescript-eslint` does not support 7 yet. Ev
 
 Every push to `main` builds the app and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). Schema and permission changes are not part of this and must be pushed with the commands above.
 
-The `/standardshop` path is set in both `vite.config.ts` (`base`) and `src/features/app/Router.tsx` (`appBaseUrl`), and the two must match.
+The `/standardshop` path is set in both `vite.config.ts` (`base`) and `src/features/app/routes.ts` (`appBaseUrl`), and the two must match.

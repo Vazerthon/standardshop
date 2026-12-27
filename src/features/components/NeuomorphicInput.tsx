@@ -8,7 +8,7 @@ import {
 } from "@chakra-ui/react";
 import { transitions } from "@/theme";
 
-interface NeuomorphicInputProps extends Omit<InputProps, "variant"> {
+interface NeuomorphicInputProps extends Omit<InputProps, "variant" | "children"> {
   label?: string;
   error?: string;
 }
@@ -16,7 +16,6 @@ interface NeuomorphicInputProps extends Omit<InputProps, "variant"> {
 const NeuomorphicInput: React.FC<NeuomorphicInputProps> = ({
   label,
   error,
-  children,
   ...props
 }) => {
   const baseStyles = {

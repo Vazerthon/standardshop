@@ -2,7 +2,7 @@ import { Box, Flex } from "@chakra-ui/react";
 import { normaliseItemName } from "@/lib/itemName";
 import { type Item } from "./useItems";
 import NeuomorphicInput from "../components/NeuomorphicInput";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import NeuomorphicButton from "../components/NeuomorphicButton";
 import Icons from "../components/Icons";
 
@@ -20,10 +20,6 @@ const ItemEditor: React.FC<ItemEditorProps> = ({ item, onRename }) => {
     if (!canSave) return;
     onRename(item.id, newName);
   }
-  
-  useEffect(() => {
-    setName(item.name);
-  }, [item.name]);
 
   return (
     <Box mt={4}>

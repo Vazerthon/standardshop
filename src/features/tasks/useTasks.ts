@@ -1,4 +1,4 @@
-import { db, id } from "@/lib/db";
+import { db, id, type AppSchema, type InstaQLEntity } from "@/lib/db";
 import { formatDistanceToNow } from "date-fns";
 
 export interface TaskCompletion {
@@ -56,37 +56,37 @@ const getMostRecentCompletion = (
   );
 };
 
-const mapTasksWithCompletions = (data: any): Task[] =>
-  data?.tasks.map((item: any): Task => {
-    const mostRecentCompletion = getMostRecentCompletion(item?.completions);
+const mapTasksWithCompletions = (
+  tasks: InstaQLEntity<AppSchema, "tasks", { completions: object }>[],
+): Task[] =>
+  tasks.map(({ id, title, frequency, description, completions: records }) => {
+    const completions = records
+      .map(({ id, completedAt, note }) => ({
+        id,
+        completedAt: new Date(completedAt),
+        note,
+      }))
+      .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime());
+    const mostRecentCompletion = getMostRecentCompletion(completions);
 
     const { label, days, minutes } =
       distanceSinceLastCompletion(mostRecentCompletion) || {};
 
     return {
-      id: item.id,
-      title: item?.title,
-      frequencyDays: item?.frequency,
-      description: item?.description,
+      id,
+      title,
+      frequencyDays: frequency,
+      description,
       daysSinceLastCompletion: days,
       minutesSinceLastCompletion: minutes,
       daysUntilNextDue:
-        item?.frequency && days !== undefined
-          ? item.frequency - days
-          : undefined,
+        frequency && days !== undefined ? frequency - days : undefined,
       distanceSinceLastCompletionLabel: label,
-      completions:
-        item?.completions
-          ?.filter((historyItem: any) => !historyItem.deletedAt)
-          .map((historyItem: any) => ({
-            id: historyItem.id,
-            completedAt: new Date(historyItem.completedAt),
-            note: historyItem.note,
-          })) || [],
+      completions,
       completedInLast10Minutes: completedInLast10Minutes(mostRecentCompletion),
       mostRecentCompletion,
     };
-  }) || [];
+  });
 
 export type TaskTabKey =
   | "overdue"
@@ -185,15 +185,13 @@ export const useTasks = (archive: boolean = false) => {
           where: {
             deletedAt: { $isNull: true },
           },
-          /* @ts-ignore */
-          order: { completedAt: "desc" },
         },
       },
     },
   });
 
   return {
-    tasks: mapTasksWithCompletions(data),
+    tasks: mapTasksWithCompletions(data?.tasks ?? []),
     loading: isLoading,
     error: error as Error | null,
   };

@@ -6,18 +6,7 @@ import ManageTemplates from "@/features/templates/ManageTemplates";
 import EditTemplate from "@/features/templates/EditTemplate";
 import History from "@/features/history/History";
 import Tasks from "@/features/tasks/Tasks";
-
-const appBaseUrl = "/standardshop";
-
-export const routes = {
-  shoppingList: `${appBaseUrl}/`,
-  templates: `${appBaseUrl}/templates`,
-  template: `${appBaseUrl}/template/:templateId`,
-  history: `${appBaseUrl}/history`,
-  tasks: `${appBaseUrl}/tasks`,
-  tasksArchive: `${appBaseUrl}/tasks-archive`,
-  makeTemplateRoute: (id: string) => `${appBaseUrl}/template/${id}`,
-};
+import { routes } from "./routes";
 
 const Router: React.FC = () => {
   return (

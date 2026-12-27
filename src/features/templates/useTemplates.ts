@@ -1,4 +1,11 @@
-import { AppSchema, db, id, lookup, UpdateParams } from "@/lib/db";
+import {
+  db,
+  id,
+  lookup,
+  type AppSchema,
+  type InstaQLEntity,
+  type UpdateParams,
+} from "@/lib/db";
 import { itemKey, normaliseItemName } from "@/lib/itemName";
 import { rememberPendingNames, usePendingNames } from "@/lib/usePendingNames";
 
@@ -18,24 +25,21 @@ export interface Template {
 }
 
 const mapTemplates = (
-  data: any,
+  templates: InstaQLEntity<AppSchema, "templates", { templateItems: { item: object } }>[],
   pendingNames: Record<string, string>,
-): Template[] => {
-  return (
-    data?.templates.map((item: any) => ({
-      id: item.id,
-      name: item.name,
-      createdAt: new Date(item.createdAt),
-      items: item.templateItems.map((templateItem: any) => ({
-        id: templateItem.id,
-        itemId: templateItem?.item?.id,
-        sortOrder: templateItem.sortOrder,
-        name: templateItem.item?.name ?? pendingNames[templateItem.id],
-        quantity: templateItem.quantity,
-      })),
-    })) || []
-  );
-};
+): Template[] =>
+  templates.map(({ id, name, createdAt, templateItems }) => ({
+    id,
+    name,
+    createdAt: new Date(createdAt),
+    items: templateItems.map(({ id, item, sortOrder, quantity }) => ({
+      id,
+      itemId: item?.id,
+      sortOrder,
+      name: item?.name ?? pendingNames[id],
+      quantity,
+    })),
+  }));
 
 export const useTemplates = () => {
   const pendingNames = usePendingNames();
@@ -59,7 +63,7 @@ export const useTemplates = () => {
   });
 
   return {
-    templates: mapTemplates(data, pendingNames),
+    templates: mapTemplates(data?.templates ?? [], pendingNames),
     loading: isLoading,
     error: error as Error | null,
   };
@@ -89,7 +93,7 @@ export const useTemplate = (templateId: string) => {
   });
 
   return {
-    template: mapTemplates(data, pendingNames)[0] || null,
+    template: mapTemplates(data?.templates ?? [], pendingNames)[0] || null,
     loading: isLoading,
     error: error as Error | null,
   };
