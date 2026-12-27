@@ -1,4 +1,5 @@
 import { Box, Flex } from "@chakra-ui/react";
+import { normaliseItemName } from "@/lib/itemName";
 import { type Item } from "./useItems";
 import NeuomorphicInput from "../components/NeuomorphicInput";
 import { useEffect, useState } from "react";
@@ -12,11 +13,12 @@ interface ItemEditorProps {
 
 const ItemEditor: React.FC<ItemEditorProps> = ({ item, onRename }) => {
   const [name, setName] = useState(item.name);
-  const canSave = name.trim() !== "" && name.trim() !== item.name;
+  const newName = normaliseItemName(name);
+  const canSave = newName !== "" && newName !== item.name;
 
   const handleSave = () => {
     if (!canSave) return;
-    onRename(item.id, name.trim());
+    onRename(item.id, newName);
   }
   
   useEffect(() => {
@@ -27,7 +29,7 @@ const ItemEditor: React.FC<ItemEditorProps> = ({ item, onRename }) => {
   return (
     <Box mt={4}>
       <Flex gap={2} align="flex-end">
-        <NeuomorphicInput label="Rename" value={name} onChange={(e) => setName(e.target.value.trim().toLocaleLowerCase())} />
+        <NeuomorphicInput label="Rename" value={name} onChange={(e) => setName(e.target.value)} />
         <NeuomorphicButton variant="circular-raised" disabled={!canSave} onClick={handleSave}><Icons.Check /></NeuomorphicButton>
       </Flex>
     </Box>
