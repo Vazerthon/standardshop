@@ -3,10 +3,12 @@ import { transitions } from "@/theme";
 import {
   Combobox,
   ComboboxInputValueChangeDetails,
+  createListCollection,
   Portal,
   useFilter,
-  useListCollection,
 } from "@chakra-ui/react"
+
+const MAX_SUGGESTIONS = 5;
 
 interface ItemsAutocompleteProps {
   autocompleteItems: { id: string; label: string; value: string }[];
@@ -23,10 +25,12 @@ const ItemsAutocomplete: React.FC<ItemsAutocompleteProps> = ({
 }) => {
   const { contains } = useFilter({ sensitivity: "base" })
 
-  const { collection, filter } = useListCollection({
-    initialItems: autocompleteItems,
-    filter: contains,
-    limit: 5,
+  // Built from the current items on every render, as useListCollection only
+  // reads its items once and would miss any added or renamed since
+  const collection = createListCollection({
+    items: autocompleteItems
+      .filter((item) => contains(item.label, value))
+      .slice(0, MAX_SUGGESTIONS),
   })
 
   const baseStyles = {
@@ -45,7 +49,6 @@ const ItemsAutocomplete: React.FC<ItemsAutocompleteProps> = ({
 
   const handleInputChange = (e: ComboboxInputValueChangeDetails) => {
     onChange(e.inputValue);
-    filter(e.inputValue);
   };
 
   return (
