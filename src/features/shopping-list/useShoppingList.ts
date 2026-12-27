@@ -97,14 +97,16 @@ const updateShopListItemProperty =
     ]);
   };
 
-export const useCheckShoppingListItem = () =>
-  updateShopListItemProperty({ checkedAt: new Date() });
+export const useCheckShoppingListItem = () => (itemId: string) => {
+  updateShopListItemProperty({ checkedAt: new Date() })(itemId);
+};
 
 export const useUncheckShoppingListItem = () =>
   updateShopListItemProperty({ checkedAt: null });
 
-export const useDeleteShoppingListItem = () =>
-  updateShopListItemProperty({ deletedAt: new Date() });
+export const useDeleteShoppingListItem = () => (itemId: string) => {
+  updateShopListItemProperty({ deletedAt: new Date() })(itemId);
+};
 
 export const useUpdateShoppingListOrder =
   () => (itemId: string, newSortOrder: number) => {

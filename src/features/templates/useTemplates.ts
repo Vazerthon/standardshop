@@ -144,8 +144,9 @@ const updateTemplateProperty =
     ]);
   };
 
-export const useDeleteTemplate = () =>
-  updateTemplateProperty({ deletedAt: new Date() });
+export const useDeleteTemplate = () => (id: string) => {
+  updateTemplateProperty({ deletedAt: new Date() })(id);
+};
 
 const updateTemplateItemProperty =
   (updateObj: UpdateParams<AppSchema, "templateItems">) => (id: string) => {
@@ -161,8 +162,9 @@ export const useUpdateTemplateItemQuantity =
     updateTemplateItemProperty({ quantity })(id);
   };
 
-export const useDeleteTemplateItem = () =>
-  updateTemplateItemProperty({ deletedAt: new Date() });
+export const useDeleteTemplateItem = () => (id: string) => {
+  updateTemplateItemProperty({ deletedAt: new Date() })(id);
+};
 
 export const useUpdateTemplateListOrder = () => (itemId: string, newSortOrder: number) => {
   updateTemplateItemProperty({ sortOrder: newSortOrder })(itemId);
