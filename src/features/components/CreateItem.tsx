@@ -30,7 +30,8 @@ const CreateItem: React.FC<CreateItemProps> = ({
     setNewItemName('');
   };
 
-  const canAutocomplete = autocompleteItems && autocompleteItems?.length > 0;
+  // Even with nothing to suggest yet, as swapping the box later would interrupt typing
+  const canAutocomplete = autocompleteItems !== undefined;
 
   return (
     <form onSubmit={handleSubmit}>

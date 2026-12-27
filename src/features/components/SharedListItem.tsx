@@ -58,6 +58,8 @@ const SharedListItem: React.FC<SharedListItemProps> = ({
 
   return (
     <Box
+      role="group"
+      aria-label={item.name}
       width="100%"
       p={3}
       mb={2}
@@ -81,12 +83,14 @@ const SharedListItem: React.FC<SharedListItemProps> = ({
             _hover={{ opacity: 1 }}
             {...dragHandleProps?.attributes}
             {...dragHandleProps?.listeners}
+            aria-label={`Reorder ${item.name}`}
           >
             <Icons.Drag />
           </Text>
         </Show>
         <Show when={shouldShowCheckbox}>
           <NeuomorphicCheckbox
+            label={`Tick ${item.name}`}
             checked={!!item.checkedAt}
             onCheckedChange={handleCheckboxChange}
           />

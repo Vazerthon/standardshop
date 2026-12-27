@@ -48,6 +48,8 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, archive }) => {
 
   return (
     <Container
+      role="group"
+      aria-label={task.title}
       p={2}
       bg="surface.primary"
       boxShadow="neuomorphic"
@@ -83,6 +85,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, archive }) => {
           </Heading>
         </Button>
         <NeuomorphicCheckbox
+          label={`Complete ${task.title}`}
           disabled={archive}
           checked={task.completedInLast10Minutes}
           onCheckedChange={handleCheckboxChange}

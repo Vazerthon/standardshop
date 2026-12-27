@@ -25,7 +25,7 @@ const ItemEditor: React.FC<ItemEditorProps> = ({ item, onRename }) => {
     <Box mt={4}>
       <Flex gap={2} align="flex-end">
         <NeuomorphicInput label="Rename" value={name} onChange={(e) => setName(e.target.value)} />
-        <NeuomorphicButton variant="circular-raised" disabled={!canSave} onClick={handleSave}><Icons.Check /></NeuomorphicButton>
+        <NeuomorphicButton aria-label="Save name" variant="circular-raised" disabled={!canSave} onClick={handleSave}><Icons.Check /></NeuomorphicButton>
       </Flex>
     </Box>
   );

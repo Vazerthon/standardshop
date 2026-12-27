@@ -54,7 +54,7 @@ const ShoppingList: React.FC = () => {
             checked={locked}
             onCheckedChange={() => setLocked(!locked)}
           >
-            <Switch.HiddenInput />
+            <Switch.HiddenInput aria-label="Lock list" />
             <Switch.Control boxShadow="neuomorphicLarge">
               <Switch.Thumb boxShadow="neuomorphicLarge" />
             </Switch.Control>

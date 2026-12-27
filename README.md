@@ -66,6 +66,10 @@ src/
     ├── components/       Shared UI, including the list used by both the
     │                     shopping list and the template editor
     └── hooks/            Generic hooks
+
+e2e/
+├── *.spec.ts             Tests, one file per area of the app
+└── support/              Fake database, test data and device actions
 ```
 
 Conventions:
@@ -92,7 +96,7 @@ Points to know:
 
 - **Deletes are soft.** Deleting sets `deletedAt`, and the access rules block real deletes. `items` have no `deletedAt` and are never deleted.
 - **There is no separate history table.** History is every `shopListItems` record with a `checkedAt` date, including those since cleared from the list. Removing those records would erase the history.
-- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Names are trimmed and lowercased by `normaliseItemName` before saving, so "Milk" and "milk" are the same item. Items saved before this rule was added may still have capitals. Renaming updates both `name` and this key.
+- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Names are trimmed and lowercased by `normaliseItemName` before saving, so "Milk" and "milk" are the same item. Renaming updates both `name` and this key.
 - **Renaming to an existing name merges the two items.** All list, history and template entries move to the existing item. The old item stays in the database with no entries, because items cannot be deleted, and is left out of suggestions.
 - **Access is per owner.** Users can only view, create and update their own records.
 
@@ -137,18 +141,35 @@ The app is then at `http://localhost:5173/standardshop/`.
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run lint` | Lint with ESLint |
+| `npm test` | Build the app and run the tests |
+| `npm run test:ui` | Run the tests in a window where you can step through them |
 | `npm run instant:login` | Log in to the InstantDB CLI |
 | `npm run instant:push:schema` | Push `src/instant.schema.ts` to the live database |
 | `npm run instant:push:perms` | Push `src/instant.perms.ts` to the live database |
 
 The InstantDB CLI needs to know which app to use. Set `INSTANT_APP_ID` in a `.env` file (ignored by git) to the ID in `src/lib/db.ts`.
 
-There are no automated tests yet.
-
 TypeScript is held at 6.0 because `typescript-eslint` does not support 7 yet. Everything else tracks the latest release.
+
+## Tests
+
+The tests use [Playwright](https://playwright.dev) to work through the built app in a phone-sized Chromium, as a person would. Install the browser once, then run them:
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+- **They never touch the live database.** Each test gets its own empty one in memory (`e2e/support/fakeInstant.ts`), and the test browser is blocked from reaching anything beyond this computer.
+- **Tests describe what a person sees and does**, through the actions in `e2e/support/device.ts`. Moving to another database should mean replacing the fake and leaving most tests alone.
+- **Every test also fails** if the app throws an error, or makes a change the database would turn down.
+- **Controls are found by their accessible names**, so icon-only buttons need an `aria-label`.
+- The clock is fixed at `NOW` in `e2e/support/seed.ts`. Use `device.setTime` to move it.
+
+The fake enforces the InstantDB rules that have caught us out before, such as unique keys, but it does not cover everything. It has no real queries, so filtering on the server is untested, and it does not support the server-sent events that InstantDB falls back to when WebSockets are blocked. Test changes to the schema, access rules or complex writes against the real thing.
 
 ## Deployment
 
-Every push to `main` builds the app and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). Schema and permission changes are not part of this and must be pushed with the commands above.
+Every push to `main` lints and tests the app, then builds it and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). If a check fails, nothing is deployed. Schema and permission changes are not part of this and must be pushed with the commands above.
 
 The `/standardshop` path is set in both `vite.config.ts` (`base`) and `src/features/app/routes.ts` (`appBaseUrl`), and the two must match.

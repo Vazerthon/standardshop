@@ -140,7 +140,11 @@ const AddEditTask: React.FC<AddEditTaskProps> = ({ task, open, onClose }) => {
             </Dialog.Body>
             <Dialog.Footer>
               <Show when={editing}>
-                <NeuomorphicButton variant="circular-raised" onClick={handleDelete}>
+                <NeuomorphicButton
+                  aria-label="Delete task"
+                  variant="circular-raised"
+                  onClick={handleDelete}
+                >
                   <Icons.Trash />
                 </NeuomorphicButton>
               </Show>
@@ -158,6 +162,7 @@ const AddEditTask: React.FC<AddEditTaskProps> = ({ task, open, onClose }) => {
             </Dialog.Footer>
             <Dialog.CloseTrigger asChild>
               <NeuomorphicButton
+                aria-label="Close"
                 variant="circular-raised"
                 position="absolute"
                 top={2}

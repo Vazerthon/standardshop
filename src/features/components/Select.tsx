@@ -19,7 +19,7 @@ const SelectComponent: React.FC<SelectProps> = ({ values, selectedValue, onValue
     <Select.Root collection={collection} value={selectedValue} onValueChange={onValueChange} {...props}>
       <Select.HiddenSelect />
       <Select.Control>
-        <Select.Trigger>
+        <Select.Trigger aria-label={label}>
           <Select.ValueText placeholder={`Select ${label.toLowerCase()}`} />
         </Select.Trigger>
         <Select.IndicatorGroup>

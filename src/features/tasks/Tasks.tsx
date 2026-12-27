@@ -100,6 +100,7 @@ const Tasks: React.FC<TasksProps> = ({ archive = false }) => {
         archive={archive}
       />
       <NeuomorphicButton
+        aria-label="Add task"
         variant="circular-raised"
         position="fixed"
         bottom={4}

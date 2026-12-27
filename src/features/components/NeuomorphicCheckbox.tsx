@@ -8,10 +8,16 @@ import {
   type CheckboxRootProps,
 } from "@chakra-ui/react";
 
-const NeuomorphicCheckbox: React.FC<CheckboxRootProps> = ({
+interface NeuomorphicCheckboxProps extends CheckboxRootProps {
+  /** Read out by screen readers, as there is no visible label */
+  label: string;
+}
+
+const NeuomorphicCheckbox: React.FC<NeuomorphicCheckboxProps> = ({
   children,
+  label,
   ...props
-}: CheckboxRootProps) => {
+}) => {
   return (
     <CheckboxRoot
       borderRadius="lg"
@@ -30,8 +36,9 @@ const NeuomorphicCheckbox: React.FC<CheckboxRootProps> = ({
       }}
       {...props}
     >
+      {/* Outside the control, which is hidden from screen readers */}
+      <Checkbox.HiddenInput aria-label={label} />
       <CheckboxControl>
-        <Checkbox.HiddenInput />
         <CheckboxIndicator />
       </CheckboxControl>
       {children && <CheckboxLabel>{children}</CheckboxLabel>}

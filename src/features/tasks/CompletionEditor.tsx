@@ -60,16 +60,19 @@ const CompletionEditor: React.FC<CompletionEditorProps> = ({ completion }) => {
     >
       <NeuomorphicInput
         type="date"
+        aria-label="Date completed"
         value={date}
         max={formatDateForInput(new Date())}
         onChange={(e) => setDate(e.target.value)}
       />
       <NeuomorphicInput
         placeholder="Note"
+        aria-label="Note"
         value={note || ""}
         onChange={(e) => setNote(e.target.value)}
       />
       <NeuomorphicButton
+        aria-label="Save completion"
         variant="circular-raised"
         disabled={!canSave}
         onClick={handleSave}
@@ -77,6 +80,7 @@ const CompletionEditor: React.FC<CompletionEditorProps> = ({ completion }) => {
         <Icons.Check />
       </NeuomorphicButton>
       <NeuomorphicButton
+        aria-label="Delete completion"
         variant="circular-raised"
         onClick={() => deleteTaskCompletion(completion.id)}
       >
