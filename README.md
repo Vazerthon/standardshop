@@ -130,7 +130,7 @@ The app is then at `http://localhost:5173/standardshop/`.
 | `npm run dev` | Start the dev server, also reachable from other devices on the network |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm run lint` | Currently fails: ESLint 9 needs an `eslint.config.js`, and the repo has the older `.eslintrc.cjs` |
+| `npm run lint` | Lint with ESLint. Currently fails on existing problems in the code |
 | `npm run instant:login` | Log in to the InstantDB CLI |
 | `npm run instant:push:schema` | Push `src/instant.schema.ts` to the live database |
 | `npm run instant:push:perms` | Push `src/instant.perms.ts` to the live database |
@@ -138,6 +138,8 @@ The app is then at `http://localhost:5173/standardshop/`.
 The InstantDB CLI needs to know which app to use. Set `INSTANT_APP_ID` in a `.env` file (ignored by git) to the ID in `src/lib/db.ts`.
 
 There are no automated tests yet.
+
+TypeScript is held at 6.0 because `typescript-eslint` does not support 7 yet. Everything else tracks the latest release.
 
 ## Deployment
 
