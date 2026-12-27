@@ -31,27 +31,17 @@ const InvalidTemplate: React.FC = () => {
   );
 };
 
-const EditTemplate: React.FC = () => {
-  const { templateId } = useParams<{ templateId: string }>();
+const TemplateEditor: React.FC<{ templateId: string }> = ({ templateId }) => {
+  const { template, loading, error } = useTemplate(templateId);
+  const { items: autocompleteItems } = useItemNames();
+  const createTemplateItem = useCreateTemplateItem(templateId);
   const updateTemplateItemQuantity = useUpdateTemplateItemQuantity();
   const deleteTemplateItem = useDeleteTemplateItem();
   const updateTemplateListOrder = useUpdateTemplateListOrder();
-  const { items: autocompleteItems } = useItemNames();
-  const handleReorder = (itemId: string, newSortOrder: number) => {
-    updateTemplateListOrder(itemId, newSortOrder);
-  };
-
-  if (!templateId) {
-    return <InvalidTemplate />;
-  }
-
-  const { template, loading, error } = useTemplate(templateId);
 
   if ((!template && !loading) || error) {
     return <InvalidTemplate />;
   }
-
-  const createTemplateItem = useCreateTemplateItem(templateId);
 
   return (
     <Container p={2}>
@@ -65,7 +55,7 @@ const EditTemplate: React.FC = () => {
         onUpdateQuantity={updateTemplateItemQuantity}
         onDeleteItem={deleteTemplateItem}
         onAddItem={createTemplateItem}
-        updateOrder={handleReorder}
+        updateOrder={updateTemplateListOrder}
         autocompleteItems={autocompleteItems}
         allowQuantityChange
         allowReordering
@@ -73,6 +63,16 @@ const EditTemplate: React.FC = () => {
       />
     </Container>
   );
+};
+
+const EditTemplate: React.FC = () => {
+  const { templateId } = useParams<{ templateId: string }>();
+
+  if (!templateId) {
+    return <InvalidTemplate />;
+  }
+
+  return <TemplateEditor key={templateId} templateId={templateId} />;
 };
 
 export default EditTemplate;
