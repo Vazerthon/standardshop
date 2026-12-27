@@ -1,4 +1,5 @@
 import { AppSchema, db, id, lookup, UpdateParams } from "@/lib/db";
+import { normaliseItemName } from "@/lib/itemName";
 
 interface TemplateItem {
   id: string;
@@ -113,7 +114,8 @@ const useNextSortOrder = (templateId: string) => {
 export const useCreateTemplateItem = (templateId: string) => {
   const nextSortOrder = useNextSortOrder(templateId);
 
-  return (name: string, owner: string) => {
+  return (enteredName: string, owner: string) => {
+    const name = normaliseItemName(enteredName);
     const templateItemId = id();
 
     db.transact([

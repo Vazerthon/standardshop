@@ -52,6 +52,7 @@ src/
 ├── instant.schema.ts     Database entities and links
 ├── instant.perms.ts      Database access rules
 ├── lib/db.ts             InstantDB client, the only place it is initialised
+├── lib/itemName.ts       The rule for how item names are saved
 ├── theme/                Colour and shadow tokens, shared transitions
 └── features/
     ├── app/              App shell, router, menu bar, connection indicator
@@ -89,7 +90,7 @@ Points to know:
 
 - **Deletes are soft.** Deleting sets `deletedAt`, and the access rules block real deletes. `items` have no `deletedAt` and are never deleted.
 - **There is no separate history table.** History is every `shopListItems` record with a `checkedAt` date, including those since cleared from the list. Removing those records would erase the history.
-- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Matching is exact, including upper and lower case. Renaming an item changes its `name` but not this key.
+- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Names are trimmed and lowercased by `normaliseItemName` before saving, so "Milk" and "milk" are the same item. Items saved before this rule was added may still have capitals. Renaming an item changes its `name` but not this key.
 - **Access is per owner.** Users can only view, create and update their own records.
 
 ## What InstantDB provides

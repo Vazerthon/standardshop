@@ -1,4 +1,5 @@
 import { db, id, lookup, UpdateParams, AppSchema } from "@/lib/db";
+import { normaliseItemName } from "@/lib/itemName";
 
 export interface ShoppingListItem {
   id: string;
@@ -63,7 +64,8 @@ export const useCreateShoppingListItem = () => {
     shoppingList: { checkedItems, uncheckedItems },
   } = useShoppingList();
 
-  return (name: string, owner: string, quantity?: number) => {
+  return (enteredName: string, owner: string, quantity?: number) => {
+    const name = normaliseItemName(enteredName);
     const allItems = [...checkedItems, ...uncheckedItems];
     const nextSortOrder =
       Math.max(...allItems.map((item) => item.sortOrder), 0) + 1;
