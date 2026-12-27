@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatDate } from "date-fns";
+import { formatDate, isValid, parseISO } from "date-fns";
 import { Container } from "@chakra-ui/react";
 import {
   useDeleteTaskCompletion,
@@ -23,18 +23,22 @@ const CompletionEditor: React.FC<CompletionEditorProps> = ({ completion }) => {
   const deleteTaskCompletion = useDeleteTaskCompletion();
   const updateTaskCompletion = useUpdateTaskCompletion();
 
-  const [completionState, setCompletionState] =
-    useState<TaskCompletion>(completion);
+  const savedDate = formatDateForInput(completion.completedAt);
+  // Kept as the input's own text, as it is empty while cleared or part-typed
+  const [date, setDate] = useState(savedDate);
+  const [note, setNote] = useState(completion.note);
 
-  const handleStateChange = (field: keyof TaskCompletion, value: string) => {
-    setCompletionState((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
+  const enteredDate = parseISO(date);
+  const canSave = isValid(enteredDate) && enteredDate <= new Date();
 
   const handleSave = () => {
-    updateTaskCompletion(completionState);
+    if (!canSave) return;
+    updateTaskCompletion({
+      id: completion.id,
+      // Keep the original time of day unless the date was changed
+      completedAt: date === savedDate ? completion.completedAt : enteredDate,
+      note,
+    });
   };
 
   return (
@@ -56,21 +60,20 @@ const CompletionEditor: React.FC<CompletionEditorProps> = ({ completion }) => {
     >
       <NeuomorphicInput
         type="date"
-        value={formatDateForInput(new Date(completionState.completedAt))}
+        value={date}
         max={formatDateForInput(new Date())}
-        onChange={(e) =>
-          handleStateChange(
-            "completedAt",
-            new Date(e.target.value).toISOString(),
-          )
-        }
+        onChange={(e) => setDate(e.target.value)}
       />
       <NeuomorphicInput
         placeholder="Note"
-        value={completionState.note || ""}
-        onChange={(e) => handleStateChange("note", e.target.value)}
+        value={note || ""}
+        onChange={(e) => setNote(e.target.value)}
       />
-      <NeuomorphicButton variant="circular-raised" onClick={handleSave}>
+      <NeuomorphicButton
+        variant="circular-raised"
+        disabled={!canSave}
+        onClick={handleSave}
+      >
         <Icons.Check />
       </NeuomorphicButton>
       <NeuomorphicButton
