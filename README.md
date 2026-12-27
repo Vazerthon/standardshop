@@ -53,6 +53,7 @@ src/
 ├── instant.perms.ts      Database access rules
 ├── lib/db.ts             InstantDB client, the only place it is initialised
 ├── lib/itemName.ts       The rules for how item names are saved and matched
+├── lib/pluralise.ts      "1 day", "2 days"
 ├── lib/usePendingNames.ts  Names of new items the server has not confirmed yet
 ├── theme/                Colour and shadow tokens, shared transitions
 └── features/

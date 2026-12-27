@@ -12,6 +12,7 @@ import {
   useDeleteTaskCompletion,
   type Task,
 } from "./useTasks";
+import { pluralise } from "@/lib/pluralise";
 import { transitions } from "@/theme";
 import { useCurrentUser } from "../auth/useAuthStore";
 import NeuomorphicCheckbox from "../components/NeuomorphicCheckbox";
@@ -95,7 +96,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, archive }) => {
         <Show when={isRecurring} fallback={<Text as="p" fontSize='sm' color="text.secondary">One-off task</Text>}>
           <Text as="p" fontSize='sm' color="text.secondary" display="flex" alignItems="center" gap={1}>
             <Icons.Refresh />
-            {`${task.frequencyDays} days`}
+            {pluralise(task.frequencyDays ?? 0, "day")}
           </Text>
         </Show>
         <Show when={task.distanceSinceLastCompletionLabel} fallback={<Text as="p" fontSize='sm' color="text.secondary">Never completed</Text>}>
@@ -107,8 +108,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, archive }) => {
         <Show when={overdue}>
           <Text as="p" fontSize="sm" fontWeight="bold" color="text.secondary" display="flex" alignItems="center" gap={1}>
             <Icons.Alert />
-            {/* @ts-ignore overdue condition guarantees a value here */}
-            {`Overdue ${-task.daysUntilNextDue} days`}
+            {`Overdue ${pluralise(-(task.daysUntilNextDue ?? 0), "day")}`}
           </Text>
         </Show>
         <Show when={dueToday}>
@@ -118,7 +118,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, archive }) => {
         </Show>
         <Show when={dueInFuture}>
           <Text as="p" fontSize="sm" color="text.secondary">
-            {`Due in ${task.daysUntilNextDue} days`}
+            {`Due in ${pluralise(task.daysUntilNextDue ?? 0, "day")}`}
           </Text>
         </Show>
       </Flex>

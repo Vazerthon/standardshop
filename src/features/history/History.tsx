@@ -5,6 +5,7 @@ import ErrorBox from "../components/ErrorBox";
 import { useEffect } from "react";
 import { useSetExtraContentRenderFunction } from "../app/useMenuBarStore";
 import ItemEditor from "./ItemEditor";
+import { pluralise } from "@/lib/pluralise";
 
 const History: React.FC = () => {
   const { items, loading, error } = useItemHistory();
@@ -38,7 +39,8 @@ const History: React.FC = () => {
           when={items.length}
           fallback={
             <Text mt={4} color="text.primary">
-              No items match your search criteria
+              Nothing bought yet. Items appear here once you tick them off your
+              shopping list.
             </Text>
           }
         >
@@ -51,20 +53,20 @@ const History: React.FC = () => {
                     <Text>
                       {item.name} -{" "}
                       <Text as="span" fontSize="sm">
-                        bought {item.history.length} time
-                        {item.history.length === 1 ? "" : "s"}, most recently{" "}
+                        bought {pluralise(item.history.length, "time")}, most
+                        recently{" "}
                         {item.distanceSinceLastPurchase}
                       </Text>
                     </Text>
                   </Accordion.ItemTrigger>
                   <Accordion.ItemContent>
                     <Accordion.ItemBody>
-                      <Show when={item.typicalPurchaseInterval}>
+                      {item.typicalPurchaseInterval ? (
                         <Text mb={2} color="text.primary">
-                          Typicaly bought every:{" "}
-                          {item.typicalPurchaseInterval || "N/A"} days
+                          Typically bought every:{" "}
+                          {pluralise(item.typicalPurchaseInterval, "day")}
                         </Text>
-                      </Show>
+                      ) : null}
                       <Text mb={2} color="text.primary">
                         Typical quantity: {item.typicalQuantity || "N/A"}
                       </Text>

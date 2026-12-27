@@ -22,7 +22,6 @@ const ItemEditor: React.FC<ItemEditorProps> = ({ item, onRename }) => {
   }
   
   useEffect(() => {
-    console.log("Item name updated:", item.name);
     setName(item.name);
   }, [item.name]);
 

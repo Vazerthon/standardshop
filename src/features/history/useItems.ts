@@ -16,7 +16,7 @@ export interface Item {
   history: HistoryRecord[];
   distanceSinceLastPurchase?: string;
   purchaseCount: number;
-  typicalPurchaseInterval?: string;
+  typicalPurchaseInterval?: number;
   typicalQuantity: number;
 }
 

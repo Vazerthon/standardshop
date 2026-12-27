@@ -8,17 +8,17 @@ interface AuthState {
   loading: boolean;
   message: string | null;
   waitingForCode: boolean;
-  email: string | undefined;
-  setEmail: (email: string | undefined) => void;
+  email: string;
+  setEmail: (email: string) => void;
 }
 
 const useAuthStore = create<AuthState>((set, get) => ({
   loading: false,
   message: null,
   waitingForCode: false,
-  email: undefined,
+  email: "",
 
-  setEmail: (email: string | undefined) => {
+  setEmail: (email: string) => {
     set({ email });
   },
 
