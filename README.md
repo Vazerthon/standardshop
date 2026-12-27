@@ -1,0 +1,146 @@
+# Loop
+
+A personal shopping list and recurring task manager, built as an installable, offline-first web app.
+
+It can be used by multiple people who share a single login, so a change made on one device syncs to the other. It is designed for phones first.
+
+The app is called **Loop**. The repository, the URL path and the router base are still called `standardshop`, its original name.
+
+> **InstantDB is shutting down.** The app depends on [InstantDB](https://www.instantdb.com) for its database, sync, offline support and auth. Instant Cloud [shuts down on 31 August 2027](https://www.instantdb.com/essays/instant_team_joins_openai), and backups can be downloaded until 31 August 2028. See [What InstantDB provides](#what-instantdb-provides) for what a replacement has to cover.
+
+## Features
+
+### Shopping
+
+- **Shopping list** (`/`): add items with quantities, reorder them by dragging, tick them off or delete them. Ticked items move to a collapsible "Checked Items" panel, where they can be unticked or cleared together.
+- **Lock switch**: hides the quantity, reorder and delete controls, leaving a simple list to tick off in the shop.
+- **Suggestions**: typing in the add box suggests previously used items. Adding a known name links to the existing item; a new name creates one.
+- **Shopping history** (`/history`): every item that has been ticked off, with purchase count, last purchase, average interval and average quantity. Items can be renamed here to correct typos.
+- **Templates** (`/templates`, `/template/:templateId`): reusable lists of common items with quantities. The menu drawer lists every template with a button that adds all its items to the shopping list, which is how the weekly shop gets started.
+
+Purchase dates are kept so that a recommendation feature can be built in future. An earlier version did not work well and was removed in commit `1ea6a0c`.
+
+### Tasks
+
+- **Tasks** (`/tasks`): tasks repeat every given number of days. A frequency of 0 means a one-off task.
+- **Completing**: ticking a task records a completion. The tick stays for 10 minutes, and unticking it in that time undoes the completion. After that, completions are managed in the task's edit dialog, where their date and note can be changed or the completion deleted.
+- **Filters**: Overdue (the default, which includes tasks due today), Frequent (under 7 days), Weekly (7–29), Monthly+ (30–364), Yearly+ (365 or more), One off, and All. The most urgent tasks come first.
+- **Archive** (`/tasks-archive`): deleted tasks. Their completion checkbox is disabled.
+
+A task's due date is counted from its last completion. A task that has never been completed has no due date, so it does not appear under Overdue.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| UI | React 19, TypeScript, Chakra UI 3 with a custom "neuomorphic" theme |
+| Build | Vite, with `vite-plugin-pwa` for the service worker and manifest |
+| Data, sync and auth | InstantDB (`@instantdb/react`) |
+| Routing | React Router 7 |
+| Local UI state | Zustand |
+| Drag and drop | dnd-kit |
+| Dates | date-fns |
+| Hosting | GitHub Pages |
+
+There is no backend in this repository. The browser talks directly to InstantDB.
+
+## Project structure
+
+```text
+src/
+├── Main.tsx              Entry point: Chakra and theme providers
+├── instant.schema.ts     Database entities and links
+├── instant.perms.ts      Database access rules
+├── lib/db.ts             InstantDB client, the only place it is initialised
+├── theme/                Colour and shadow tokens, shared transitions
+└── features/
+    ├── app/              App shell, router, menu bar, connection indicator
+    ├── auth/             Magic code login form and auth store
+    ├── shopping-list/    Shopping list page and its data hooks
+    ├── history/          History page, item renaming, item name suggestions
+    ├── templates/        Template pages, drawer list and data hooks
+    ├── tasks/            Task pages, edit dialog, due date logic and data hooks
+    ├── components/       Shared UI, including the list used by both the
+    │                     shopping list and the template editor
+    └── hooks/            Generic hooks
+```
+
+Conventions:
+
+- Each feature has a `use*.ts` file holding its queries, its writes and the mapping from database records to app types. Components use those hooks rather than querying the database themselves.
+- InstantDB also appears outside those files in `features/auth/useAuthStore.ts` (login), `features/app/App.tsx` (signed in/out wrappers) and `features/app/ConectionIndicator.tsx` (connection status).
+- Pages put their title and controls in the top bar by passing a render function to `useMenuBarStore`.
+- `@/` is an alias for `src/`.
+
+## Data model
+
+Defined in `src/instant.schema.ts`. Every record also links to an `owner`, the logged-in user.
+
+| Entity | Purpose | Links |
+| --- | --- | --- |
+| `items` | A product, such as "milk". Shared by lists, templates and history | has many `shopListItems`, `templateItems` |
+| `shopListItems` | One entry on the shopping list: quantity, order, `checkedAt` | belongs to an `item` |
+| `templates` | A named template | has many `templateItems` |
+| `templateItems` | One entry in a template: quantity, order | belongs to a `template` and an `item` |
+| `tasks` | Title, description, `frequency` in days | has many `taskCompletions` |
+| `taskCompletions` | When a task was done, with an optional note | belongs to a `task` |
+
+Points to know:
+
+- **Deletes are soft.** Deleting sets `deletedAt`, and the access rules block real deletes. `items` have no `deletedAt` and are never deleted.
+- **There is no separate history table.** History is every `shopListItems` record with a `checkedAt` date, including those since cleared from the list. Removing those records would erase the history.
+- **Items are matched by `nameAndUserId`**, a unique `name:userId` key. Matching is exact, including upper and lower case. Renaming an item changes its `name` but not this key.
+- **Access is per owner.** Users can only view, create and update their own records.
+
+## What InstantDB provides
+
+| Capability | How the app uses it |
+| --- | --- |
+| Database | Relational queries with nested links, and transactions with upsert by unique key |
+| Live sync | `db.useQuery` re-renders when data changes on any device |
+| Offline support | Data is cached on the device, and changes made offline are sent on reconnection |
+| Auth | Emailed magic codes, with a persistent login |
+| Access control | Rules in `src/instant.perms.ts` |
+
+The service worker separately caches the app itself, so it opens without a connection.
+
+InstantDB can export everything as a zip of JSON files:
+
+```sh
+npx instant-cli@latest backup download --latest
+```
+
+The export contains personal data, including email addresses, so never commit it.
+
+## Development
+
+Requires Node 22, the version used for deployment.
+
+```sh
+npm install
+npm run dev
+```
+
+The app is then at `http://localhost:5173/standardshop/`.
+
+**Local development uses the live database.** The InstantDB app ID is hardcoded in `src/lib/db.ts` and there is no separate development environment, so changes made locally while logged in affect real data.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the dev server, also reachable from other devices on the network |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run lint` | Currently fails: ESLint 9 needs an `eslint.config.js`, and the repo has the older `.eslintrc.cjs` |
+| `npm run instant:login` | Log in to the InstantDB CLI |
+| `npm run instant:push:schema` | Push `src/instant.schema.ts` to the live database |
+| `npm run instant:push:perms` | Push `src/instant.perms.ts` to the live database |
+
+The InstantDB CLI needs to know which app to use. Set `INSTANT_APP_ID` in a `.env` file (ignored by git) to the ID in `src/lib/db.ts`.
+
+There are no automated tests yet.
+
+## Deployment
+
+Every push to `main` builds the app and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). Schema and permission changes are not part of this and must be pushed with the commands above.
+
+The `/standardshop` path is set in both `vite.config.ts` (`base`) and `src/features/app/Router.tsx` (`appBaseUrl`), and the two must match.
